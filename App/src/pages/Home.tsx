@@ -1,30 +1,43 @@
-import { Button, Col, Container, Row } from "react-bootstrap";
-import { useNavigate } from "react-router";
-import React, { createContext, useState } from "react";
-import ListExpenses from "../components/ListExpenses";
 import SimpleBottomNavigation from "../components/layout/BottomNavigation";
+import ListExpenses from "../components/List/ListExpenses";
 import CreateExpense from "./Expenses/CreateExpense";
+import { useEffect, useState } from "react";
+import { Box, Typography } from "@mui/material";
+import { data, type IExpenses } from "../assets/data";
 
-export interface IExpenses {
-	id?: number;
-	amount?: string;
-	category?: string;
-	date?: string;
-}
-
-const expensesDate = [
-	{ id: 1, category: "category1", date: "2025-02-01", amount: "12,5 €" },
-	{ id: 2, category: "category2", date: "2025-02-01", amount: "12,5 €" },
-	{ id: 3, category: "category3", date: "2025-02-01", amount: "12,5 €" },
-];
+const today = new Date();
+const formattedDate = today.toLocaleDateString("pt-PT", {
+	day: "2-digit",
+	month: "long",
+	year: "numeric",
+});
 
 export default function Home() {
-	const [page, setPage] = useState(1);
-	const navigate = useNavigate();
-	const [expenses, setExpenses] = useState<IExpenses[]>(expensesDate);
+	const [expenses, setExpenses] = useState<IExpenses[]>(data);
+	const [totalSpent, setTotalSpent] = useState<number>(0);
+	const [page, setPage] = useState<number>(1);
+
+	useEffect(() => {
+		setTotalSpent(() =>
+			expenses.reduce(
+				(total: number, expense: IExpenses) =>
+					total + (expense.amount ?? 0),
+				0
+			)
+		);
+	}, [expenses]);
 
 	return (
-		<div style={{ backgroundColor: "red", height: "30vh" }}>
+		<div style={styles.mainBox}>
+			<Box sx={styles.headerBox}>
+				<Typography variant="h6" sx={styles.headerDate}>
+					{formattedDate}
+				</Typography>
+				<Typography variant="h3" sx={styles.headerTotal}>
+					- {totalSpent} €
+				</Typography>
+			</Box>
+			{/** content */}
 			{page == 1 ? (
 				<ListExpenses expenses={expenses} setPage={setPage} />
 			) : (
@@ -35,7 +48,32 @@ export default function Home() {
 				/>
 			)}
 
-			<SimpleBottomNavigation addExpenses={expenses} />
+			<SimpleBottomNavigation
+				addExpenses={(value: number) => setPage(value)}
+			/>
 		</div>
 	);
 }
+
+const styles = {
+	mainBox: {
+		height: "100%",
+		backgroundImage:
+			"linear-gradient(to bottom, rgba(173, 216, 230, 0.4), rgba(122, 187, 217, 0.6))",
+	},
+	headerBox: {
+		height: "200px",
+		display: "flex",
+		flexDirection: "column",
+		justifyContent: "center",
+		alignItems: "center",
+	},
+	headerDate: {
+		color: "#555",
+		marginBottom: 1,
+	},
+	headerTotal: {
+		fontWeight: "bold",
+		color: "#ac2626ff",
+	},
+};

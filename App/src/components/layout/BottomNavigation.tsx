@@ -1,18 +1,15 @@
 import * as React from "react";
 import Box from "@mui/material/Box";
+import HomeIcon from "@mui/icons-material/Home";
 import BottomNavigation from "@mui/material/BottomNavigation";
 import BottomNavigationAction from "@mui/material/BottomNavigationAction";
-import HomeIcon from "@mui/icons-material/Home";
 import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
-import CategoryIcon from "@mui/icons-material/Category";
-
-interface ISimpleBottomNavigation {
-	addExpenses: () => void;
-}
 
 export default function SimpleBottomNavigation({
 	addExpenses,
-}: ISimpleBottomNavigation) {
+}: {
+	addExpenses: (e: number) => void;
+}) {
 	const [value, setValue] = React.useState(0);
 
 	return (
@@ -26,13 +23,9 @@ export default function SimpleBottomNavigation({
 			>
 				<BottomNavigationAction label="Home" icon={<HomeIcon />} />
 				<BottomNavigationAction
-					onClick={addExpenses}
+					onClick={() => addExpenses(2)}
 					label="Add"
 					icon={<AddCircleOutlineIcon fontSize="medium" />}
-				/>
-				<BottomNavigationAction
-					label="Categorys"
-					icon={<CategoryIcon />}
 				/>
 			</BottomNavigation>
 		</Box>
