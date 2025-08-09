@@ -1,31 +1,31 @@
 import SimpleBottomNavigation from "../components/layout/BottomNavigation";
 import ListExpenses from "../components/List/ListExpenses";
 import CreateExpense from "./Expenses/CreateExpense";
-import { useEffect, useState } from "react";
+import { useEffect, useReducer, useState, type Dispatch } from "react";
 import { Box, Typography } from "@mui/material";
 import { data, type IExpenses } from "../assets/data";
+import { formattedDate } from "../utils/date-format";
+import { reducer } from "../hooks/useReducerExpenses";
 
-const today = new Date();
-const formattedDate = today.toLocaleDateString("pt-PT", {
-	day: "2-digit",
-	month: "long",
-	year: "numeric",
-});
+const total = (
+	state: IExpenses[],
+	setTotalSpent: React.Dispatch<React.SetStateAction<number>>
+) => {
+	const newTotal = state.reduce(
+		(total: number, expense: IExpenses) => total + (expense.amount ?? 0),
+		0
+	);
+	setTotalSpent(newTotal);
+};
 
 export default function Home() {
-	const [expenses, setExpenses] = useState<IExpenses[]>(data);
+	const [state, dispatch] = useReducer(reducer, data);
 	const [totalSpent, setTotalSpent] = useState<number>(0);
 	const [page, setPage] = useState<number>(1);
 
 	useEffect(() => {
-		setTotalSpent(() =>
-			expenses.reduce(
-				(total: number, expense: IExpenses) =>
-					total + (expense.amount ?? 0),
-				0
-			)
-		);
-	}, [expenses]);
+		total(state, setTotalSpent);
+	}, [state]);
 
 	return (
 		<div style={styles.mainBox}>
@@ -39,11 +39,11 @@ export default function Home() {
 			</Box>
 			{/** content */}
 			{page == 1 ? (
-				<ListExpenses expenses={expenses} setPage={setPage} />
+				<ListExpenses expenses={state} setPage={setPage} />
 			) : (
 				<CreateExpense
-					expenses={expenses}
-					setExpenses={setExpenses}
+					expenses={state}
+					dispatch={dispatch}
 					setPage={setPage}
 				/>
 			)}

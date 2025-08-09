@@ -1,15 +1,16 @@
 import { Button, Form } from "react-bootstrap";
 import { useForm } from "react-hook-form";
 import type { IExpenses } from "../../assets/data";
+import type { IAction } from "../../hooks/useReducerExpenses";
 
 interface props {
 	expenses: IExpenses[];
-	setExpenses: React.Dispatch<React.SetStateAction<IExpenses[]>>;
+	dispatch: React.Dispatch<IAction>;
 	onDelete?: (id: number) => void;
 	setPage: React.Dispatch<number>;
 }
 
-function CreateExpense({ expenses, setExpenses, setPage }: props) {
+function CreateExpense({ expenses, dispatch, setPage }: props) {
 	console.log(expenses);
 	console.log(JSON.stringify(expenses));
 
@@ -23,7 +24,8 @@ function CreateExpense({ expenses, setExpenses, setPage }: props) {
 			date: date.toLocaleDateString(),
 			amount: Number(data.amount),
 		};
-		setExpenses([...expenses, fullData]);
+		dispatch({ type: "add", payload: fullData });
+
 		reset();
 	}
 
